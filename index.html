@@ -305,7 +305,53 @@ $("toggleEditor").onclick=async()=>{
 $("addSocial").onclick=async()=>{const name=$("eSocialName").value.trim(),url=$("eSocialUrl").value.trim();if(!name||!url)return toast("Nhập tên và URL trước");data.social.push({name,url,icon:"✧"});try{await save();$("eSocialName").value=$("eSocialUrl").value="";render();toast("Đã thêm liên kết");}catch(e){}};
 $("addCategory").onclick=async()=>{const c=$("eCategory").value.trim().toUpperCase();if(!c)return;if(!data.categories.includes(c))data.categories.push(c);try{await save();$("eCategory").value="";renderCats();toast("Đã thêm danh mục");}catch(e){}};
 $("addItem").onclick=async()=>{const title=$("eTitle").value.trim();if(!title)return toast("Nhập tên nội dung");data.items.push({title,desc:$("eDesc").value.trim(),image:$("eImage").value.trim(),link:$("eLink").value.trim()||"#",category:$("eCat").value||"KHÁC"});try{await save();["eTitle","eDesc","eImage","eLink"].forEach(id=>$(id).value="");render();toast("Đã thêm nội dung");}catch(e){}};
-$("addProduct").onclick=async()=>{const title=$("pTitle").value.trim();if(!title)return toast("Nhập tên sản phẩm");data.shopItems.push({title,desc:$("pDesc").value.trim(),image:$("pImage").value.trim(),price:$("pPrice").value.trim(),link:$("pLink").value.trim()||"#"});try{await save();["pTitle","pDesc","pImage","pPrice","pLink"].forEach(id=>$(id).value="");renderShop();toast("Đã thêm sản phẩm");}catch(e){}};
+
+$("addProduct").onclick = async () => {
+  const title = $("pTitle").value.trim();
+
+  if (!title) {
+    return toast("Nhập tên sản phẩm");
+  }
+
+  const priceText = $("pPrice").value.trim();
+  const price = priceText
+    ? Number(priceText.replace(/[^\d]/g, ""))
+    : 0;
+
+  if (!Number.isSafeInteger(price) || price < 0) {
+    return toast("Giá sản phẩm không hợp lệ");
+  }
+
+  const { data, error } = await supabaseClient.functions.invoke(
+    "manage-shop-product",
+    {
+      body: {
+        action: "create",
+        title,
+        description: $("pDesc").value.trim(),
+        image_url: $("pImage").value.trim(),
+        external_url: $("pLink").value.trim(),
+        price
+      }
+    }
+  );
+
+  if (error) {
+    console.error("Thêm sản phẩm:", error);
+    return toast("Không thêm được: " + error.message);
+  }
+
+  if (!data || !data.success) {
+    return toast(data?.error || "Không thêm được sản phẩm");
+  }
+
+  ["pTitle", "pDesc", "pImage", "pPrice", "pLink"]
+    .forEach(id => $(id).value = "");
+
+  await renderShop();
+  toast("Đã thêm sản phẩm vào Supabase");
+};
+
 ["eSiteName","eBrand","eSubtitle","eAvatar","eMainLink"].forEach(id=>$(id).addEventListener("change",async()=>{data.siteName=$("eSiteName").value;data.brand=$("eBrand").value;data.subtitle=$("eSubtitle").value;data.avatar=$("eAvatar").value;data.mainLink=$("eMainLink").value;try{await save();renderHeader();toast("Đã lưu thông tin");}catch(e){}}));
 $("searchBtn").onclick=render;$("search").oninput=render;$("sort").onchange=render;
 $("setMusic").onclick=async()=>{data.musicUrl=$("musicUrl").value.trim();data.musicTitle=$("musicTitle").value.trim();try{await save();$("audio").src=data.musicUrl;$("songLabel").textContent=data.musicTitle||"Nhạc nền";toast("Đã cập nhật nhạc");}catch(e){}};
