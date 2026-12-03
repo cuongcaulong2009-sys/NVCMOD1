@@ -2,91 +2,339 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#030b17">
-<title>VIETCUONGSHOP — Kho tài nguyên game</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10051e">
+<title>NVCMOD • Cosmic Hub</title>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <style>
-:root{--bg:#030914;--panel:#061321;--cyan:#13d9f5;--text:#f3f8ff;--muted:#9bc7e6;--pink:#ff2458}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 50% 35%,#062344 0,#030b17 48%,#010610 100%);color:var(--text);font-family:Arial,Helvetica,sans-serif}
-a{color:inherit;text-decoration:none}button,input,select{font:inherit}.site-header{max-width:1220px;margin:auto;padding:24px 20px 0}
-.brand{display:flex;align-items:center;gap:18px;padding:8px 0 28px}.logo{width:94px;height:96px;display:grid;place-items:center;clip-path:polygon(50% 0,100% 25%,90% 80%,50% 100%,10% 80%,0 25%);background:linear-gradient(145deg,#1be7ff,#07314b 72%);color:#18e5ff;font-weight:900;font-size:34px;text-shadow:0 0 12px #00dfff}
-.brand-name{font-size:clamp(25px,4vw,42px);font-weight:900;font-style:italic;letter-spacing:-1.6px}.brand-name span,.cyan{color:var(--cyan)}.tagline{margin-top:12px;color:var(--muted);font-size:clamp(11px,1.8vw,17px);letter-spacing:3px}
-.nav{display:grid;grid-template-columns:repeat(4,1fr);border-top:2px solid #1a4b69;border-bottom:2px solid #1a4b69}.nav a{padding:24px 6px 20px;text-align:center;color:#a6c5df;font-weight:800;letter-spacing:1px;border-bottom:6px solid transparent}.nav a.active,.nav a:hover{color:var(--cyan);border-color:var(--cyan)}.nav .ico{margin-right:8px}
-main{max-width:1220px;margin:auto;padding:36px 20px 110px}.hero{position:relative;overflow:hidden;border:2px solid var(--cyan);padding:34px 30px;background:linear-gradient(110deg,rgba(3,13,28,.97),rgba(5,31,59,.88));box-shadow:inset 0 0 25px #09223b}.hero:after{content:"VC";position:absolute;right:4%;top:-50px;font-size:220px;font-weight:900;font-style:italic;color:#0b2b4b;opacity:.45;pointer-events:none}.hero h1{position:relative;z-index:1;margin:0;font-size:clamp(28px,5vw,48px);font-style:italic}.hero p{position:relative;z-index:1;margin:18px 0 0;color:#a9d9f5;font-size:clamp(15px,2.5vw,24px);letter-spacing:2px}
-.tools{display:flex;gap:14px;margin:32px 0 48px}.search-wrap{flex:1;position:relative}.search-wrap:before{content:"⌕";position:absolute;left:22px;top:10px;font-size:30px;color:#a8b7c7}#search{width:100%;height:66px;background:#030d1a;border:2px solid #267ba3;color:white;padding:0 18px 0 62px;font-size:22px;outline:none}#sort{min-width:190px;border:2px solid #267ba3;border-radius:16px;background:#030d1a;color:white;padding:0 14px;font-weight:700}
-.section-title{display:flex;align-items:center;gap:16px;margin:0 0 28px;color:var(--cyan);font-size:clamp(27px,4vw,42px);font-weight:900}.section-title:after{content:"";height:4px;flex:1;background:linear-gradient(90deg,var(--cyan),transparent)}
-.notice{border:1px solid #164f70;padding:14px 18px;color:#9cc9e7;background:#061525;margin:0 0 28px;line-height:1.5}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px}.card{min-width:0;border:2px solid #117fa8;background:linear-gradient(180deg,#071523,#030c17 65%);display:flex;flex-direction:column}.card:nth-child(2n){border-color:#7e3ce3}.photo{height:250px;position:relative;overflow:hidden;background:linear-gradient(135deg,#0b2b48,#06111e);display:grid;place-items:center;color:#6f9ab6;text-align:center}.photo img{width:100%;height:100%;object-fit:cover;display:block}.placeholder{padding:20px;font-size:15px;letter-spacing:1px}.badge{position:absolute;top:18px;left:20px;background:var(--cyan);color:#052033;padding:13px 18px;font-weight:900;font-size:15px;transform:skew(-12deg)}.hot{position:absolute;top:18px;right:18px;background:var(--pink);padding:12px 16px;font-weight:900}.card-body{padding:18px;display:flex;flex-direction:column;flex:1}.card h3{font-size:clamp(18px,2.1vw,25px);line-height:1.28;margin:0 0 18px;text-transform:uppercase}.description{color:#a5c9e5;line-height:1.5;margin:0 0 18px}.card-meta{margin-top:auto;color:#9bc7e6;font-size:15px;padding:12px 0 20px}.card-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.get-file{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:12px 18px;border:2px solid var(--cyan);color:var(--cyan);font-weight:900;background:linear-gradient(100deg,#06334b,#061728)}.get-file:hover{background:var(--cyan);color:#03101c}.external{font-weight:800;color:#8bdcff;overflow-wrap:anywhere}.empty{display:none;padding:28px;border:1px dashed #237da0;color:#a9cfe7;text-align:center}footer{border-top:1px solid #164764;color:#7fa9c9;text-align:center;padding:28px 18px 100px;font-size:13px}.mobile-nav{display:none}
-@media(max-width:650px){.site-header{padding:18px 20px 0}.brand{gap:14px;padding-bottom:28px}.logo{width:80px;height:84px;font-size:30px}.tagline{letter-spacing:1.5px;line-height:1.5}.nav a{padding:18px 2px 15px;font-size:11px;letter-spacing:.3px}.nav .ico{display:block;margin:0 0 7px;font-size:18px}main{padding:36px 20px 30px}.hero{padding:34px 25px}.hero:after{font-size:180px;right:-10px;top:-20px}.tools{gap:10px;margin:32px 0 42px}#search{height:60px;font-size:17px;padding-left:45px}.search-wrap:before{left:14px}#sort{min-width:120px;width:130px;padding:0 8px;font-size:14px}.grid{gap:24px 16px}.photo{height:190px}.card-body{padding:13px}.card h3{font-size:17px}.card-meta{font-size:13px}.get-file{padding:11px 12px;font-size:14px}.mobile-nav{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;z-index:10;bottom:0;left:0;right:0;background:rgba(2,12,24,.97);border:1px solid #174663;backdrop-filter:blur(12px)}.mobile-nav a{text-align:center;padding:12px 2px 14px;border-right:1px solid #173b52;color:#8eb9d7;font-size:11px;font-weight:800}.mobile-nav a.active{color:var(--cyan)}.mobile-nav .ico{display:block;font-size:22px;margin-bottom:6px}footer{padding-bottom:100px}}
-@media(max-width:390px){.grid{gap:16px 12px}.photo{height:160px}.card-body{padding:10px}.card h3{font-size:15px}.badge{top:8px;left:7px;padding:8px;font-size:11px}.hot{top:8px;right:7px;padding:7px;font-size:11px}.get-file{font-size:12px;padding:9px 8px}.brand-name{font-size:23px}}
+:root{--bg:#090412;--panel:rgba(25,10,43,.82);--panel2:rgba(48,14,62,.76);--pink:#ff4edb;--pink2:#bd5cff;--cyan:#62eaff;--txt:#fff2ff;--muted:#c9a9d8;--line:#a94fbd}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-height:100vh;color:var(--txt);font:14px system-ui,-apple-system,Segoe UI,sans-serif;background:radial-gradient(ellipse at 50% 0%,#431052 0,transparent 42%),radial-gradient(ellipse at 5% 45%,#251047 0,transparent 35%),radial-gradient(ellipse at 95% 70%,#351044 0,transparent 34%),linear-gradient(145deg,#080311,#13051e 55%,#090412);background-attachment:fixed;overflow-x:hidden}
+body:before,body:after{content:"";position:fixed;inset:-20%;pointer-events:none;z-index:-1;background-image:radial-gradient(2px 2px at 12% 18%,#fff 50%,transparent 60%),radial-gradient(1px 1px at 72% 24%,#ff8cf0 50%,transparent 60%),radial-gradient(2px 2px at 48% 72%,#fff 50%,transparent 60%),radial-gradient(1px 1px at 88% 83%,#8beeff 50%,transparent 60%),radial-gradient(1px 1px at 28% 91%,#fff 50%,transparent 60%);background-size:310px 270px;animation:stars 28s linear infinite;opacity:.75}
+body:after{filter:blur(2px);opacity:.3;animation-direction:reverse;animation-duration:42s}
+@keyframes stars{to{transform:translate3d(35px,-45px,0)}}
+.wrap{width:min(760px,100% - 22px);margin:0 auto;padding:14px 0 110px}
+.panel,.card{background:linear-gradient(145deg,rgba(34,12,51,.9),rgba(17,8,32,.86));border:1px solid #a844c477;border-radius:19px;padding:14px;margin:11px 0;box-shadow:0 0 22px #e23bdf17,inset 0 0 20px #b63bff0b;backdrop-filter:blur(13px)}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 4px 14px}
+.clock{font-weight:900;letter-spacing:2px;color:#ffc5f8;text-shadow:0 0 12px #ff4edb;font-size:17px}
+.menuBtn{width:44px;height:42px;border:1px solid #d75bea;background:#260d3c;border-radius:12px;color:white;font-size:23px;line-height:1}
+.menu{display:none;position:absolute;right:11px;top:60px;z-index:20;width:210px;padding:8px;background:#180a29;border:1px solid #d34ce4;border-radius:15px;box-shadow:0 0 25px #ed45e955}
+.menu.open{display:block}.menu button{display:block;width:100%;text-align:left;margin:4px 0;background:transparent;border:0;color:#fff;padding:12px}
+button,.btn{border:1px solid #f15be6;background:linear-gradient(110deg,#a82bd2,#e33cae);color:white;border-radius:12px;padding:10px 13px;font-weight:800;cursor:pointer;text-decoration:none;display:inline-block}
+button.secondary{background:#291039;border-color:#9850b6;color:#ffdafa}button:active{filter:brightness(1.2)}
+.hero{text-align:center;padding:25px 14px 22px;position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;width:290px;height:170px;border-radius:50%;background:#c02be8;filter:blur(75px);opacity:.17;left:50%;top:15px;transform:translateX(-50%);pointer-events:none}
+.avatarWrap{position:relative;width:126px;height:126px;margin:2px auto 17px;display:grid;place-items:center}
+.avatar{width:96px;height:96px;border-radius:50%;border:2px solid #ff8bf0;object-fit:cover;box-shadow:0 0 16px #ff3ddc,0 0 38px #bd5cff88;z-index:2}
+.orbit{position:absolute;width:130px;height:53px;border:2px solid #ff78e9;border-radius:50%;transform:rotate(-22deg);box-shadow:0 0 10px #ff4edb, inset 0 0 9px #ff4edb;animation:orbit 8s linear infinite}
+.orbit:after{content:"";position:absolute;width:10px;height:10px;border-radius:50%;background:#fff;box-shadow:0 0 12px 4px #ff5be9;right:12px;top:1px}
+@keyframes orbit{to{transform:rotate(338deg)}}
+.floatHeart{position:absolute;color:#ff76e8;text-shadow:0 0 9px #ff43d7;animation:float 4s ease-in-out infinite;font-size:14px}.h1{left:-4px;top:22px}.h2{right:-6px;top:34px;animation-delay:1s}.h3{left:12px;bottom:1px;animation-delay:2s}.h4{right:10px;bottom:3px;animation-delay:.6s}
+@keyframes float{50%{transform:translateY(-13px) scale(1.18);opacity:.65}}
+.chip{display:inline-block;background:#361044;border:1px solid #c64ad4;border-radius:30px;padding:7px 13px;color:#ffc7f4;margin:4px}
+h1{font-size:26px;letter-spacing:4px;margin:10px 0;color:#fff;text-shadow:0 0 9px #ff45d9,0 0 22px #a83bff}
+h2{font-size:14px;letter-spacing:1.4px;margin:3px 0 12px;color:#ff9be9}
+.sub{color:var(--muted);line-height:1.6;margin:8px 0 16px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{text-align:center;border:1px solid #9b43b8;background:#230e36;border-radius:14px;padding:11px 5px}.stat strong{display:block;font-size:19px;color:#ff9bea;text-shadow:0 0 9px #ec48dc}
+.social{display:grid;grid-template-columns:1fr 1fr;gap:8px}.social a{color:#ffe2ff;text-align:center;text-decoration:none;border:1px solid #9c4eb8;background:#260e39;border-radius:12px;padding:11px;font-weight:700}
+.filters{display:flex;gap:7px;overflow:auto;padding:4px 0}.filters button{white-space:nowrap;padding:8px 11px;background:#291039;border-color:#75408e}.filters button.active{background:linear-gradient(110deg,#a82bd2,#e33cae)}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.between{justify-content:space-between}.search{display:flex;gap:7px}
+input,textarea,select{width:100%;background:#160a25;color:#fff0ff;border:1px solid #87459e;border-radius:11px;padding:11px;font:inherit;min-width:0}input::placeholder,textarea::placeholder{color:#b99ac8}
+.search input{flex:1}.label{font-size:11px;color:#d49de2;letter-spacing:1px}
+.item{display:flex;gap:10px;align-items:center;margin:8px 0;padding:10px;border:1px solid #73358e;border-radius:14px;background:#1b0b2b}.item img{width:56px;height:56px;object-fit:cover;border-radius:12px;border:1px solid #c85bdf;background:#30113f}.details{flex:1;min-width:0}.details h3{font-size:14px;margin:3px 0}.details p{font-size:12px;color:var(--muted);margin:4px 0;overflow-wrap:anywhere}.actions{display:flex;gap:5px;align-items:center}.iconbtn{padding:8px 10px}.empty{text-align:center;color:var(--muted);padding:22px}
+.page{display:none}.page.active{display:block}.editor{display:none}.editor.open{display:block}.editor>*{margin:7px 0}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.editor textarea{min-height:70px}.toast{display:none;background:#341044;color:#ffd9fa;padding:10px;border-radius:10px}.toast.show{display:block}
+.music{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);width:min(700px,calc(100% - 20px));z-index:5;background:#180a2beF;border:1px solid #d14de0;border-radius:30px;padding:8px 11px;backdrop-filter:blur(12px);display:flex;align-items:center;gap:8px;box-shadow:0 0 20px #e641d52b}.song{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#ffc7f5}
+.welcome{position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at top,#50145c,#10051b 75%)}
+.welcomeCard{width:100%;max-width:420px;padding:28px 22px;border:1px solid #ff70dc;border-radius:24px;background:linear-gradient(145deg,#29152f,#170d20);box-shadow:0 0 30px #ff35c866,inset 0 0 25px #ff35c822;text-align:center}
+.welcomeIcon{width:55px;height:55px;margin:0 auto 18px;border:1px solid #ff7ce1;border-radius:17px;display:grid;place-items:center;font-size:30px;color:#ff8de5;box-shadow:0 0 18px #ff45d766}
+.welcomeLabel{color:#ff91e7;font-size:11px;letter-spacing:3px}.welcomeCard h2{font-size:25px;margin:18px 0 10px;color:white}.welcomeCard h2 span{color:#ff75db}.welcomeAccess{color:#ffb1ec;font-size:12px;letter-spacing:1px}.welcomeStatus{margin:20px 0;padding:10px;border:1px solid #873c79;border-radius:10px;color:#ff9ce9;font-size:11px}.welcomeCard p{color:#d9bad9;font-size:13px;line-height:1.7;margin:20px 0}.welcomeBtn{width:100%;padding:15px}.welcomeFooter{display:flex;justify-content:space-between;gap:10px;margin-top:24px;font-size:10px;color:#d5a8d5;letter-spacing:1px}
+details{margin:10px 0;border:1px solid #87459e;border-radius:12px;padding:10px;background:#160a25}summary{cursor:pointer;color:#ff9be9;font-weight:800}
+@media(max-width:480px){.wrap{width:calc(100% - 16px)}.panel,.card{padding:11px}.item .actions{flex-direction:column}.stats{gap:5px}h1{font-size:22px}.two{grid-template-columns:1fr}}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
-<header class="site-header">
- <div class="brand"><div class="logo">VC</div><div><div class="brand-name">VIETCUONG<span>SHOP</span></div><div class="tagline">MOD FREE FIRE · UY TÍN · NHANH CHÓNG</div></div></div>
- <nav class="nav" aria-label="Danh mục chính">
-  <a href="#trang-chu" data-category="all" class="active"><span class="ico">⌂</span>TRANG CHỦ</a>
-  <a href="#san-pham" data-category="sung"><span class="ico">♜</span>SÚNG</a>
-  <a href="#san-pham" data-category="trang-phuc"><span class="ico">♧</span>TRANG PHỤC</a>
-  <a href="#san-pham" data-category="lien-quan"><span class="ico">⚔</span>ACC LIÊN QUÂN</a>
- </nav>
+<div id="welcomeScreen" class="welcome"><div class="welcomeCard">
+<div class="welcomeIcon">✦</div><div class="welcomeLabel">SYSTEM // SECURE ACCESS</div>
+<h2>WELCOME TO <span>NVCMOD</span></h2><div class="welcomeAccess">ACCESS GRANTED • NVCMOD</div>
+<div class="welcomeStatus">🟣 NVCMOD ONLINE • CONTENT UPDATED</div><p>KHO LƯU TRỮ MOD VÀ TIỆN ÍCH CỦA NVCMOD</p>
+<button id="enterWeb" class="welcomeBtn">✦ &nbsp; VÀO WEB NGAY &nbsp; ➜</button>
+<div class="welcomeFooter"><span>ENCRYPTED SESSION</span><span>NVC // 2026</span></div>
+</div></div>
+
+<div class="wrap">
+<header class="topbar"><div class="clock" id="clock">00:00:00</div>
+<button class="menuBtn" id="menuBtn" aria-label="Mở menu">☰</button>
+<nav class="menu" id="menu"><button data-page="home">⌂ &nbsp; Trang chủ</button><button data-page="shop">✧ &nbsp; Shop</button><button data-page="contact">♡ &nbsp; Liên hệ hỗ trợ</button></nav>
 </header>
-<main id="trang-chu">
- <section class="hero"><h1>VIETCUONG<span class="cyan">SHOP</span></h1><p>KHO TÀI NGUYÊN MOD · CHỌN MOD, NHẬN FILE</p></section>
- <div class="tools"><div class="search-wrap"><input id="search" type="search" placeholder="Tìm kiếm sản phẩm..." aria-label="Tìm kiếm sản phẩm"></div><select id="sort" aria-label="Sắp xếp"><option value="newest">✥ Mới nhất</option><option value="name">Tên A–Z</option></select></div>
- <section id="san-pham"><h2 class="section-title"><span>⚡ <span id="section-label">DANH SÁCH MOD</span></span></h2>
-  <div class="notice" id="status">Đang tải danh sách sản phẩm…</div><div class="grid" id="product-grid"></div><div class="empty" id="empty">Không tìm thấy sản phẩm phù hợp.</div>
- </section>
+
+<main id="homePage" class="page active">
+<section class="panel hero">
+<div class="avatarWrap"><span class="orbit"></span><img class="avatar" id="avatar" src="https://placehold.co/300x300/240b38/ff8bea?text=NVCMOD" alt="Ảnh đại diện">
+<span class="floatHeart h1">♥</span><span class="floatHeart h2">♡</span><span class="floatHeart h3">♥</span><span class="floatHeart h4">✦</span></div>
+<div><span class="chip" id="siteName">NVCMOD</span></div><h1 id="brand">✦ NVCMOD ✦</h1>
+<p class="sub" id="subtitle">Kho nội dung • liên kết • chia sẻ</p><a class="btn" id="mainLink" href="#" target="_blank" rel="noopener">✧ KHÁM PHÁ ✧</a>
+</section>
+<div class="stats"><div class="stat"><strong id="statViews">5.036</strong><small>Lượt xem</small></div><div class="stat"><strong id="statFiles">0</strong><small>Nội dung</small></div><div class="stat"><strong>♡</strong><small>Cosmic Edition</small></div></div>
+<section class="panel"><h2>✧ KẾT NỐI</h2><div class="social" id="social"></div></section>
+<section class="panel"><h2>✧ DANH MỤC</h2><div class="filters" id="cats"></div><div class="row between" style="margin-top:10px"><span class="label">BỘ LỌC</span><select id="sort" style="width:auto"><option value="new">Mới trước</option><option value="az">Tên A-Z</option></select></div></section>
+<section class="panel search"><input id="search" placeholder="⌕ Tìm file, game, nội dung..."><button id="searchBtn">Tìm</button></section>
+<div id="content"></div>
+<section class="panel"><h2>♡ YÊU THÍCH</h2><div id="favContent" class="empty">Chưa có mục yêu thích</div></section>
 </main>
-<footer>© <span id="year"></span> VIETCUONGSHOP · KHO TÀI NGUYÊN GAME</footer>
-<nav class="mobile-nav" aria-label="Điều hướng nhanh">
- <a href="#trang-chu" data-category="all" class="active"><span class="ico">⌂</span>TRANG CHỦ</a><a href="#san-pham" data-category="sung"><span class="ico">♜</span>SÚNG</a><a href="#san-pham" data-category="trang-phuc"><span class="ico">♧</span>TRANG PHỤC</a><a href="#san-pham" data-category="lien-quan"><span class="ico">⚔</span>ACC LIÊN QUÂN</a>
-</nav>
+
+<main id="shopPage" class="page">
+<section class="panel hero"><span class="chip">NVCMOD STORE</span><h1>✦ SHOP ✦</h1><p class="sub">Các sản phẩm và tiện ích được đăng tải tại đây</p></section>
+<div id="shopContent"></div>
+</main>
+
+<main id="contactPage" class="page">
+<section class="panel hero"><span class="chip">SUPPORT CENTER</span><h1>LIÊN HỆ HỖ TRỢ</h1><p class="sub">Chọn một kênh bên dưới để liên hệ NVCMOD</p></section>
+<section class="panel"><h2>♡ CÁC KÊNH LIÊN HỆ</h2><div class="social" id="contactSocial"></div><p class="sub">Chủ website có thể thay đổi liên kết trong phần Quản lý.</p></section>
+</main>
+
+<section class="panel"><h2>✧ QUẢN LÝ</h2><button class="secondary" id="toggleEditor">Mở chỉnh sửa</button>
+<div class="editor" id="editor">
+<div class="toast" id="toast"></div>
+<p class="label">THÔNG TIN TRANG CHỦ</p>
+<input id="eSiteName" placeholder="Tên hiển thị"><input id="eBrand" placeholder="Tiêu đề lớn"><input id="eSubtitle" placeholder="Mô tả ngắn"><input id="eAvatar" placeholder="URL ảnh đại diện"><input id="eMainLink" placeholder="Liên kết nút chính">
+<p class="label">LIÊN KẾT MẠNG XÃ HỘI / HỖ TRỢ</p><div class="two"><input id="eSocialName" placeholder="Tên mạng xã hội"><input id="eSocialUrl" placeholder="URL mạng xã hội"></div><button id="addSocial">Thêm liên kết</button><div id="socialManager"></div>
+<hr><p class="label">DANH MỤC NỘI DUNG</p><input id="eCategory" placeholder="Danh mục mới (VD: APP)"><button id="addCategory">Thêm danh mục</button>
+<hr><p class="label">THÊM NỘI DUNG TRANG CHỦ</p><input id="eTitle" placeholder="Tên nội dung"><textarea id="eDesc" placeholder="Mô tả"></textarea><div class="two"><input id="eImage" placeholder="URL ảnh / icon"><input id="eLink" placeholder="Liên kết đích"></div><select id="eCat"></select><button id="addItem">Thêm nội dung</button>
+<details><summary>🗑 XÓA / SỬA NỘI DUNG</summary><div id="manageItems"></div></details>
+<hr><p class="label">SHOP • THÊM SẢN PHẨM</p><input id="pTitle" placeholder="Tên sản phẩm"><textarea id="pDesc" placeholder="Mô tả sản phẩm"></textarea><div class="two"><input id="pImage" placeholder="URL ảnh sản phẩm"><input id="pPrice" placeholder="Giá / thông tin giá"></div><input id="pLink" placeholder="Link mua / liên hệ"><button id="addProduct">Thêm sản phẩm</button><details><summary>🛍 SỬA / XÓA SẢN PHẨM</summary><div id="manageProducts"></div></details>
+<hr><p class="label">NHẠC NỀN</p><input id="musicUrl" placeholder="URL file nhạc MP3"><input id="musicTitle" placeholder="Tên bài nhạc"><button id="setMusic">Cập nhật nhạc</button>
+<hr><div class="row"><button class="secondary" id="export">Xuất bản sao dữ liệu</button><button class="secondary" id="importBtn">Nhập bản sao</button></div><input id="importFile" type="file" accept=".json" style="display:none">
+<p class="label">Dữ liệu được lưu trên Firebase Firestore để khách truy cập cùng nhìn thấy. Không chia sẻ mật khẩu quản trị.</p>
+</div></section>
+</div>
+<div class="music"><span>♫</span><span class="song" id="songLabel">Chưa thiết lập nhạc</span><button id="play">▶</button><button id="stop" class="secondary">■</button></div><audio id="audio" loop></audio>
+
 <script>
-/*
-  KẾT NỐI GOOGLE SHEETS:
-  1) Điền URL Web App Apps Script vào SHEETS_API_URL phía dưới.
-  2) Bảng tính dùng các cột: Tên MOD | Danh mục | Mô tả | Ảnh | Link Link4M | Trạng thái | Hiển thị.
-  3) Nếu URL chưa được cấu hình, trang hiển thị dữ liệu mẫu bên dưới.
-*/
-const SHEETS_API_URL = "https://script.google.com/macros/s/AKfycbyoNa1eRcZhPsgF7nEdV8VNIwiZJDDekRIjgf3st94q0OGwqBMXKAsv_tkbzZCeMhk9/exec";
-const SAMPLE_PRODUCTS = [
- {title:"MOD M1887 VƯƠNG QUỐC CÁT CHO IOS VÀ ANDROID",category:"sung",description:"Ví dụ sản phẩm — thay dữ liệu bằng Google Sheets.",image:"",link:"",status:"HOT",visible:"Hiện",date:"2026-10-17"},
- {title:"MOD M1887 AWM HOẢ BĂNG",category:"sung",description:"Ví dụ sản phẩm — thay dữ liệu bằng Google Sheets.",image:"",link:"",status:"HOT",visible:"Hiện",date:"2026-10-16"},
- {title:"MOD SKIN TRANG PHỤC",category:"trang-phuc",description:"Ví dụ sản phẩm — thay dữ liệu bằng Google Sheets.",image:"",link:"",status:"HOT",visible:"Hiện",date:"2026-10-15"},
- {title:"ACC LIÊN QUÂN FREE #001",category:"lien-quan",description:"Tài khoản Liên Quân miễn phí",image:"",link:"",status:"HOT",visible:"Hiện",date:"2026-10-14"}
-];
-const categoryNames={all:"DANH SÁCH MOD",sung:"DANH SÁCH MOD SÚNG","trang-phuc":"DANH SÁCH TRANG PHỤC","lien-quan":"ACC LIÊN QUÂN"};
-let products=SAMPLE_PRODUCTS, currentCategory="all";
-const grid=document.getElementById("product-grid");
-function safeText(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function normalizeCategory(v){const s=String(v||"").trim().toLocaleLowerCase("vi");if(s.includes("liên quân")||s.includes("lien quan")||s.includes("acc"))return "lien-quan";if(s.includes("trang phục")||s.includes("trang phuc")||s.includes("skin"))return "trang-phuc";return "sung";}
+"use strict";
+const defaults={
+ siteName:"NVCMOD",brand:"✦ NVCMOD ✦",subtitle:"Kho nội dung • liên kết • chia sẻ",
+ avatar:"",mainLink:"#",categories:["TẤT CẢ","MOD","PATCH","IPA","APP","KHÁC"],
+ social:[{name:"TikTok",url:"#",icon:"♪"},{name:"Zalo",url:"#",icon:"✆"}],
+ items:[],shopItems:[],musicUrl:"",musicTitle:""
+};
+const firebaseConfig={
+ apiKey:"AIzaSyACRP_q1WUi7LNQifDgl6d8G7vow_fxhE0",
+ authDomain:"pink-mod.firebaseapp.com",
+ projectId:"pink-mod",
+ storageBucket:"pink-mod.firebasestorage.app",
+ messagingSenderId:"907023502883",
+ appId:"1:907023502883:web:55ffdf0604796bdea86b96",
+ measurementId:"G-MK636WG2W9"
+};
+firebase.initializeApp(firebaseConfig);
+const supabaseClient = window.supabase.createClient(
+  "https://rivabuuqtnvkpyvupqnk.supabase.co/rest/v1/",
+  "sb_publishable_m2FlCQam5juV062RMGgC_Q_fjnMKsuo"
+);
+const auth=firebase.auth(),db=firebase.firestore(),siteRef=db.collection("siteData").doc("main");
+const $=id=>document.getElementById(id);
+let data=structuredClone(defaults),favs=JSON.parse(localStorage.getItem("pinksite_favs")||"[]"),activeCat="TẤT CẢ",saveQueue=Promise.resolve();
+const fallbackImg="https://placehold.co/120x120/240b38/ff8bea?text=NVC";
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function safeUrl(v){const s=String(v||"#").trim();return /^(https?:|mailto:|tel:|#)/i.test(s)?s:"#";}
+function toast(msg){$("toast").textContent=msg;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),2600);}
+function normalize(d){
+ const x={...structuredClone(defaults),...(d||{})};
+ x.categories=Array.isArray(x.categories)&&x.categories.length?x.categories:structuredClone(defaults.categories);
+ if(!x.categories.includes("TẤT CẢ"))x.categories.unshift("TẤT CẢ");
+ x.social=Array.isArray(x.social)?x.social:[];
+ x.items=Array.isArray(x.items)?x.items:[];
+ x.shopItems=Array.isArray(x.shopItems)?x.shopItems:[];
+ return x;
+}
+function save(){
+ const snapshot=JSON.parse(JSON.stringify(data));
+ saveQueue=saveQueue.then(()=>siteRef.set({data:snapshot},{merge:true}));
+ return saveQueue.catch(err=>{console.error("Firebase save:",err);alert("Không lưu được dữ liệu Firebase: "+err.message);throw err;});
+}
+function renderHeader(){
+ $("siteName").textContent=data.siteName||"NVCMOD";$("brand").textContent=data.brand||"✦ NVCMOD ✦";
+ $("subtitle").textContent=data.subtitle||"";$("avatar").src=safeUrl(data.avatar||fallbackImg);
+ $("mainLink").href=safeUrl(data.mainLink);
+}
+function renderSocial(){
+ const links=data.social.map(s=>`<a href="${esc(safeUrl(s.url))}" target="_blank" rel="noopener">${esc(s.icon||"✧")} ${esc(s.name)}</a>`).join("");
+ $("social").innerHTML=links||'<div class="empty">Chưa có liên kết</div>';
+ $("contactSocial").innerHTML=links||'<div class="empty">Chưa có liên kết hỗ trợ</div>';
+ renderSocialManager();
+}
+function renderSocialManager(){
+ const box=$("socialManager");box.innerHTML="";
+ data.social.forEach((s,i)=>{
+  const row=document.createElement("div");row.className="row between";row.style.margin="8px 0";
+  const label=document.createElement("span");label.textContent=s.name+" — "+s.url;
+  const del=document.createElement("button");del.className="secondary";del.textContent="Xóa";
+  del.onclick=async()=>{if(!confirm("Xóa liên kết "+s.name+"?"))return;data.social.splice(i,1);try{await save();render();toast("Đã xóa liên kết");}catch(e){}};
+  row.append(label,del);box.append(row);
+ });
+ if(!data.social.length)box.textContent="Chưa có liên kết nào.";
+}
+function renderCats(){
+ $("cats").innerHTML=data.categories.map(c=>`<button class="${activeCat===c?"active":""}" data-cat="${esc(c)}">${esc(c)}</button>`).join("");
+ $("cats").querySelectorAll("button").forEach(b=>b.onclick=()=>{activeCat=b.dataset.cat;render();});
+ $("eCat").innerHTML=data.categories.filter(c=>c!=="TẤT CẢ").map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join("");
+}
+function makeItem(it,i){
+ const fav=favs.includes(i);
+ return `<div class="item"><img src="${esc(safeUrl(it.image||fallbackImg))}" onerror="this.src='${fallbackImg}'" alt=""><div class="details"><div class="label">${esc(it.category||"KHÁC")}</div><h3>${esc(it.title)}</h3><p>${esc(it.desc||"")}</p></div><div class="actions"><button class="secondary iconbtn fav" data-i="${i}">${fav?"♥":"♡"}</button><a class="btn iconbtn" href="${esc(safeUrl(it.link))}" target="_blank" rel="noopener">↗</a></div></div>`;
+}
+function renderManageItems(){
+ const box=$("manageItems");box.innerHTML="";
+ if(!data.items.length){box.textContent="Chưa có nội dung.";return;}
+ data.items.forEach((it,i)=>{
+  const row=document.createElement("div");row.className="row between";row.style.margin="8px 0";
+  const name=document.createElement("span");name.textContent=it.title||"Không tên";
+  const edit=document.createElement("button");edit.className="secondary";edit.textContent="Sửa";
+  edit.onclick=async()=>{const title=prompt("Tên nội dung:",it.title||"");if(title===null)return;const desc=prompt("Mô tả:",it.desc||"");if(desc===null)return;const link=prompt("Link:",it.link||"#");if(link===null)return;data.items[i]={...it,title:title.trim(),desc,link};try{await save();render();toast("Đã cập nhật nội dung");}catch(e){}};
+  const del=document.createElement("button");del.className="secondary";del.textContent="Xóa";
+  del.onclick=async()=>{if(!confirm("Bạn chắc chắn muốn xóa nội dung này?"))return;data.items.splice(i,1);favs=favs.filter(n=>n!==i).map(n=>n>i?n-1:n);localStorage.setItem("pinksite_favs",JSON.stringify(favs));try{await save();render();toast("Đã xóa nội dung");}catch(e){}};
+  row.append(name,edit,del);box.append(row);
+ });
+}
+
+async function renderShop(){
+  const box = $("shopContent");
+
+  box.innerHTML =
+    '<div class="panel">Đang tải sản phẩm...</div>';
+
+  try {
+    const { data: products, error } = await supabaseClient
+      .from("shop_products")
+      .select("id,title,description,image_url,external_url,price")
+      .eq("active", true)
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+
+    if (!products || products.length === 0) {
+      box.innerHTML =
+        '<div class="panel empty">Shop chưa có sản phẩm.</div>';
+      return;
+    }
+
+    box.innerHTML = products.map(p => {
+      const price = Number(p.price) > 0
+        ? Number(p.price).toLocaleString("vi-VN") + "đ"
+        : "Liên hệ";
+
+      return `
+        <section class="panel">
+          <div class="item">
+            <img
+              src="${esc(safeUrl(p.image_url || fallbackImg))}"
+              onerror="this.src='${fallbackImg}'"
+              alt=""
+            >
+            <div class="details">
+              <div class="label">SẢN PHẨM</div>
+              <h3>${esc(p.title)}</h3>
+              <p>${esc(p.description || "")}</p>
+              <p><b>${esc(price)}</b></p>
+            </div>
+          </div>
+          <a class="btn"
+             href="${esc(safeUrl(p.external_url || "#"))}"
+             target="_blank"
+             rel="noopener">
+             XEM / LIÊN HỆ ↗
+          </a>
+        </section>
+      `;
+    }).join("");
+
+  } catch (error) {
+    console.error("Supabase Shop:", error);
+    box.innerHTML =
+      '<div class="panel empty">Không tải được sản phẩm Shop. Vui lòng thử lại.</div>';
+  }
+}
+ 
+function renderManageProducts(){
+ const box=$("manageProducts");box.innerHTML="";
+ if(!data.shopItems.length){box.textContent="Chưa có sản phẩm.";return;}
+ data.shopItems.forEach((p,i)=>{
+  const row=document.createElement("div");row.className="row between";row.style.margin="8px 0";
+  const name=document.createElement("span");name.textContent=p.title||"Không tên";
+  const edit=document.createElement("button");edit.className="secondary";edit.textContent="Sửa";
+  edit.onclick=async()=>{const title=prompt("Tên sản phẩm:",p.title||"");if(title===null)return;const desc=prompt("Mô tả:",p.desc||"");if(desc===null)return;const price=prompt("Giá:",p.price||"");if(price===null)return;const image=prompt("URL ảnh:",p.image||"");if(image===null)return;const link=prompt("Link:",p.link||"#");if(link===null)return;data.shopItems[i]={title:title.trim(),desc,price,image,link};try{await save();renderShop();toast("Đã sửa sản phẩm");}catch(e){}};
+  const del=document.createElement("button");del.className="secondary";del.textContent="Xóa";
+  del.onclick=async()=>{if(!confirm("Xóa sản phẩm này?"))return;data.shopItems.splice(i,1);try{await save();renderShop();toast("Đã xóa sản phẩm");}catch(e){}};
+  row.append(name,edit,del);box.append(row);
+ });
+}
 function render(){
- const query=document.getElementById("search").value.trim().toLocaleLowerCase("vi");
- const sort=document.getElementById("sort").value;
- let items=products.filter(p=>!["ẩn","an","hide","hidden","off","0"].includes(String(p.visible||"Hiện").trim().toLocaleLowerCase("vi"))&&(currentCategory==="all"||p.category===currentCategory)&&[p.title,p.description,p.category].join(" ").toLocaleLowerCase("vi").includes(query));
- if(sort==="name")items.sort((a,b)=>a.title.localeCompare(b.title,"vi"));else items.sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")));
- grid.innerHTML=items.map(p=>{
-  const image=p.image?`<img src="${safeText(p.image)}" alt="${safeText(p.title)}" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">`:"";
-  const placeholder=`<div class="placeholder" ${p.image?'style="display:none"':''}>ẢNH SẢN PHẨM<br><small>Thêm URL ảnh trong Google Sheets</small></div>`;
-  const link=p.link?`<a class="get-file" href="${safeText(p.link)}" target="_blank" rel="noopener noreferrer">↗ NHẬN FILE</a>`:`<a class="get-file" href="#" data-no-link="1">↗ NHẬN FILE</a>`;
-  const badge=normalizeCategory(p.category)==="sung"?"SÚNG":normalizeCategory(p.category)==="trang-phuc"?"TRANG PHỤC":"ACC LIÊN QUÂN";
-  return `<article class="card"><div class="photo">${image}${placeholder}<span class="badge">${badge}</span>${String(p.status||"").toUpperCase()==="HOT"?'<span class="hot">✦ HOT</span>':""}</div><div class="card-body"><h3>${safeText(p.title)}</h3><p class="description">${safeText(p.description||"")}</p><div class="card-meta">↧ ${normalizeCategory(p.category)==="lien-quan"?"Thông tin tài khoản":"File MOD"} · VIETCUONGSHOP</div><div class="card-actions">${link}</div></div></article>`;
- }).join("");
- document.getElementById("empty").style.display=items.length?"none":"block";
- document.getElementById("section-label").textContent=categoryNames[currentCategory];
- grid.querySelectorAll("[data-no-link]").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();alert("Sản phẩm này chưa có link nhận file trong Google Sheets.");}));
+ renderHeader();renderSocial();renderCats();renderManageItems();
+ $("statFiles").textContent=data.items.length;
+ const q=$("search").value.trim().toLowerCase();
+ let arr=data.items.map((it,i)=>({...it,_i:i})).filter(it=>(activeCat==="TẤT CẢ"||it.category===activeCat)&&(`${it.title} ${it.desc} ${it.category}`).toLowerCase().includes(q));
+ if($("sort").value==="az")arr.sort((a,b)=>(a.title||"").localeCompare(b.title||""));else arr.reverse();
+ const groups={};arr.forEach(it=>(groups[it.category||"KHÁC"]??=[]).push(it));
+ $("content").innerHTML=Object.keys(groups).map(g=>`<section class="panel"><h2>✧ ${esc(g)}</h2>${groups[g].map(it=>makeItem(it,it._i)).join("")}</section>`).join("")||'<div class="empty">Không tìm thấy nội dung</div>';
+ document.querySelectorAll(".fav").forEach(b=>b.onclick=()=>{const i=Number(b.dataset.i);favs=favs.includes(i)?favs.filter(x=>x!==i):[...favs,i];localStorage.setItem("pinksite_favs",JSON.stringify(favs));render();});
+ const favoriteItems=data.items.map((it,i)=>({...it,_i:i})).filter(it=>favs.includes(it._i));
+ $("favContent").innerHTML=favoriteItems.length?favoriteItems.map(it=>makeItem(it,it._i)).join(""):'<div class="empty">Chưa có mục yêu thích</div>';
+ renderShop();
 }
-function setCategory(cat){currentCategory=cat;document.querySelectorAll("[data-category]").forEach(a=>a.classList.toggle("active",a.dataset.category===cat));render();}
-document.querySelectorAll("[data-category]").forEach(a=>a.addEventListener("click",()=>setCategory(a.dataset.category)));
-document.getElementById("search").addEventListener("input",render);document.getElementById("sort").addEventListener("change",render);document.getElementById("year").textContent=new Date().getFullYear();
-function normalizeRow(p){return {title:p.title||p.name||"",category:normalizeCategory(p.category),description:p.description||p.mota||"",image:p.image||"",link:p.link||p.downloadUrl||"",status:p.status||"",visible:p.visible||"Hiện",date:p.date||""};}
-function loadFromSheets(){
- if(!SHEETS_API_URL.startsWith("https://script.google.com/")||SHEETS_API_URL.includes("DAN_URL_")){document.getElementById("status").textContent="Đang hiển thị dữ liệu mẫu. Kết nối Google Sheets bằng cách làm theo README.txt.";render();return;}
- const callback="vcShopCallback";
- window[callback]=function(data){if(data&&Array.isArray(data.products)){products=data.products.map(normalizeRow).filter(p=>p.title);document.getElementById("status").textContent="Đã tải sản phẩm từ Google Sheets.";render();}else{document.getElementById("status").textContent="Không đọc được dữ liệu. Kiểm tra cấu hình Apps Script.";render();}delete window[callback];};
- const script=document.createElement("script");script.src=SHEETS_API_URL+(SHEETS_API_URL.includes("?")?"&":"?")+"callback="+callback+"&t="+Date.now();script.onerror=()=>{document.getElementById("status").textContent="Không kết nối được Google Sheets. Đang hiển thị dữ liệu mẫu.";render();delete window[callback];};document.head.appendChild(script);
+function bindEdit(){
+ $("eSiteName").value=data.siteName||"";$("eBrand").value=data.brand||"";$("eSubtitle").value=data.subtitle||"";
+ $("eAvatar").value=data.avatar||"";$("eMainLink").value=data.mainLink||"#";
+ $("musicUrl").value=data.musicUrl||"";$("musicTitle").value=data.musicTitle||"";
 }
-render();loadFromSheets();
+$("toggleEditor").onclick=async()=>{
+ if($("editor").classList.contains("open")){$("editor").classList.remove("open");$("toggleEditor").textContent="Mở chỉnh sửa";return;}
+ try{
+  let user=auth.currentUser;
+  if(user&&user.email){
+   const password=prompt("Nhập mật khẩu quản trị Firebase:");if(!password)return;
+   await user.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(user.email,password));
+  }else{
+   const email=prompt("Nhập email quản trị Firebase:");if(!email)return;
+   const password=prompt("Nhập mật khẩu Firebase:");if(!password)return;
+   await auth.signInWithEmailAndPassword(email,password);
+  }
+  $("editor").classList.add("open");$("toggleEditor").textContent="Đóng chỉnh sửa";bindEdit();toast("Đăng nhập quản trị thành công");
+ }catch(err){alert("Đăng nhập thất bại: "+err.message);}
+};
+$("addSocial").onclick=async()=>{const name=$("eSocialName").value.trim(),url=$("eSocialUrl").value.trim();if(!name||!url)return toast("Nhập tên và URL trước");data.social.push({name,url,icon:"✧"});try{await save();$("eSocialName").value=$("eSocialUrl").value="";render();toast("Đã thêm liên kết");}catch(e){}};
+$("addCategory").onclick=async()=>{const c=$("eCategory").value.trim().toUpperCase();if(!c)return;if(!data.categories.includes(c))data.categories.push(c);try{await save();$("eCategory").value="";renderCats();toast("Đã thêm danh mục");}catch(e){}};
+$("addItem").onclick=async()=>{const title=$("eTitle").value.trim();if(!title)return toast("Nhập tên nội dung");data.items.push({title,desc:$("eDesc").value.trim(),image:$("eImage").value.trim(),link:$("eLink").value.trim()||"#",category:$("eCat").value||"KHÁC"});try{await save();["eTitle","eDesc","eImage","eLink"].forEach(id=>$(id).value="");render();toast("Đã thêm nội dung");}catch(e){}};
+$("addProduct").onclick=async()=>{const title=$("pTitle").value.trim();if(!title)return toast("Nhập tên sản phẩm");data.shopItems.push({title,desc:$("pDesc").value.trim(),image:$("pImage").value.trim(),price:$("pPrice").value.trim(),link:$("pLink").value.trim()||"#"});try{await save();["pTitle","pDesc","pImage","pPrice","pLink"].forEach(id=>$(id).value="");renderShop();toast("Đã thêm sản phẩm");}catch(e){}};
+["eSiteName","eBrand","eSubtitle","eAvatar","eMainLink"].forEach(id=>$(id).addEventListener("change",async()=>{data.siteName=$("eSiteName").value;data.brand=$("eBrand").value;data.subtitle=$("eSubtitle").value;data.avatar=$("eAvatar").value;data.mainLink=$("eMainLink").value;try{await save();renderHeader();toast("Đã lưu thông tin");}catch(e){}}));
+$("searchBtn").onclick=render;$("search").oninput=render;$("sort").onchange=render;
+$("setMusic").onclick=async()=>{data.musicUrl=$("musicUrl").value.trim();data.musicTitle=$("musicTitle").value.trim();try{await save();$("audio").src=data.musicUrl;$("songLabel").textContent=data.musicTitle||"Nhạc nền";toast("Đã cập nhật nhạc");}catch(e){}};
+$("play").onclick=async()=>{if(!$("audio").src){toast("Thiết lập URL nhạc trong Quản lý");return;}try{await $("audio").play();$("play").textContent="Ⅱ";}catch(e){toast("Không phát được nhạc: kiểm tra URL MP3");}};
+$("stop").onclick=()=>{$("audio").pause();$("audio").currentTime=0;$("play").textContent="▶";};
+$("export").onclick=()=>{const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});const a=document.createElement("a");const u=URL.createObjectURL(blob);a.href=u;a.download="NVCMOD-backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);};
+$("importBtn").onclick=()=>$("importFile").click();
+$("importFile").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=async()=>{try{data=normalize(JSON.parse(r.result));await save();render();bindEdit();toast("Đã nhập và lưu dữ liệu");}catch(err){toast("File JSON không hợp lệ hoặc lưu thất bại");}};r.readAsText(f);};
+$("menuBtn").onclick=()=>$("menu").classList.toggle("open");
+document.querySelectorAll("[data-page]").forEach(b=>b.onclick=()=>{document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));$(b.dataset.page+"Page").classList.add("active");$("menu").classList.remove("open");window.scrollTo({top:0,behavior:"smooth"});});
+function updateClock(){const d=new Date();$("clock").textContent=[d.getHours(),d.getMinutes(),d.getSeconds()].map(n=>String(n).padStart(2,"0")).join(":");}
+updateClock();setInterval(updateClock,1000);
+async function loadData(){
+ try{
+  const doc=await siteRef.get();
+  if(doc.exists&&doc.data()&&doc.data().data){
+   data=normalize(doc.data().data);
+  }else{
+   // Chỉ tạo dữ liệu mặc định khi tài liệu thực sự chưa tồn tại; không ghi đè tài liệu có sẵn.
+   data=structuredClone(defaults);
+   await siteRef.set({data},{merge:true});
+  }
+  if(data.musicUrl){$("audio").src=data.musicUrl;$("songLabel").textContent=data.musicTitle||"Nhạc nền";}
+  render();
+ }catch(err){console.error("Firebase load:",err);alert("Không tải được dữ liệu Firebase: "+err.message);render();}
+}
+$("enterWeb").onclick=()=>{$("welcomeScreen").style.display="none";if(data.musicUrl){$("audio").src=data.musicUrl;$("audio").play().catch(()=>{});}};
+loadData();
 </script>
 </body>
 </html>
