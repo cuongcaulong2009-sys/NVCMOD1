@@ -130,7 +130,7 @@ const firebaseConfig={
 };
 firebase.initializeApp(firebaseConfig);
 const supabaseClient = window.supabase.createClient(
-  "https://rivabuuqtnvkpyvupqnk.supabase.co/rest/v1/",
+  "https://rivabuuqtnvkpyvupqnk.supabase.co",
   "sb_publishable_m2FlCQam5juV062RMGgC_Q_fjnMKsuo"
 );
 const auth=firebase.auth(),db=firebase.firestore(),siteRef=db.collection("siteData").doc("main");
