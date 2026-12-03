@@ -256,19 +256,120 @@ async function renderShop(){
       '<div class="panel empty">Không tải được sản phẩm Shop. Vui lòng thử lại.</div>';
   }
 }
-function renderManageProducts(){
- const box=$("manageProducts");box.innerHTML="";
- if(!data.shopItems.length){box.textContent="Chưa có sản phẩm.";return;}
- data.shopItems.forEach((p,i)=>{
-  const row=document.createElement("div");row.className="row between";row.style.margin="8px 0";
-  const name=document.createElement("span");name.textContent=p.title||"Không tên";
-  const edit=document.createElement("button");edit.className="secondary";edit.textContent="Sửa";
-  edit.onclick=async()=>{const title=prompt("Tên sản phẩm:",p.title||"");if(title===null)return;const desc=prompt("Mô tả:",p.desc||"");if(desc===null)return;const price=prompt("Giá:",p.price||"");if(price===null)return;const image=prompt("URL ảnh:",p.image||"");if(image===null)return;const link=prompt("Link:",p.link||"#");if(link===null)return;data.shopItems[i]={title:title.trim(),desc,price,image,link};try{await save();renderShop();toast("Đã sửa sản phẩm");}catch(e){}};
-  const del=document.createElement("button");del.className="secondary";del.textContent="Xóa";
-  del.onclick=async()=>{if(!confirm("Xóa sản phẩm này?"))return;data.shopItems.splice(i,1);try{await save();renderShop();toast("Đã xóa sản phẩm");}catch(e){}};
-  row.append(name,edit,del);box.append(row);
- });
+
+async function renderManageProducts() {
+  const box = $("manageProducts");
+  box.innerHTML = "Đang tải sản phẩm...";
+
+  try {
+    const { data: products, error } = await supabaseClient
+      .from("shop_products")
+      .select("id,title,description,image_url,external_url,price")
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+
+    box.innerHTML = "";
+
+    if (!products || products.length === 0) {
+      box.textContent = "Chưa có sản phẩm.";
+      return;
+    }
+
+    products.forEach(p => {
+      const row = document.createElement("div");
+      row.className = "row between";
+      row.style.margin = "8px 0";
+
+      const name = document.createElement("span");
+      name.textContent = p.title || "Không tên";
+
+      const edit = document.createElement("button");
+      edit.className = "secondary";
+      edit.textContent = "Sửa";
+
+      edit.onclick = async () => {
+        const title = prompt("Tên sản phẩm:", p.title || "");
+        if (title === null) return;
+
+        const description = prompt("Mô tả:", p.description || "");
+        if (description === null) return;
+
+        const priceText = prompt("Giá:", String(p.price || 0));
+        if (priceText === null) return;
+
+        const image_url = prompt("URL ảnh:", p.image_url || "");
+        if (image_url === null) return;
+
+        const external_url = prompt("Link:", p.external_url || "");
+        if (external_url === null) return;
+
+        const price = Number(priceText.replace(/[^\d]/g, ""));
+
+        if (!title.trim() || !Number.isSafeInteger(price) || price < 0) {
+          return toast("Thông tin sản phẩm không hợp lệ");
+        }
+
+        const { data, error } = await supabaseClient.functions.invoke(
+          "manage-shop-product",
+          {
+            body: {
+              action: "update",
+              id: p.id,
+              title: title.trim(),
+              description,
+              price,
+              image_url,
+              external_url
+            }
+          }
+        );
+
+        if (error || !data?.success) {
+          return toast(data?.error || error?.message || "Không sửa được");
+        }
+
+        await renderShop();
+        await renderManageProducts();
+        toast("Đã sửa sản phẩm");
+      };
+
+      const del = document.createElement("button");
+      del.className = "secondary";
+      del.textContent = "Xóa";
+
+      del.onclick = async () => {
+        if (!confirm("Bạn có chắc muốn xóa sản phẩm này?")) return;
+
+        const { data, error } = await supabaseClient.functions.invoke(
+          "manage-shop-product",
+          {
+            body: {
+              action: "delete",
+              id: p.id
+            }
+          }
+        );
+
+        if (error || !data?.success) {
+          return toast(data?.error || error?.message || "Không xóa được");
+        }
+
+        await renderShop();
+        await renderManageProducts();
+        toast("Đã xóa sản phẩm");
+      };
+
+      row.append(name, edit, del);
+      box.append(row);
+    });
+
+  } catch (error) {
+    console.error("Quản lý Shop:", error);
+    box.textContent = "Không tải được danh sách sản phẩm.";
+  }
 }
+
 function render(){
  renderHeader();renderSocial();renderCats();renderManageItems();
  $("statFiles").textContent=data.items.length;
