@@ -256,7 +256,6 @@ async function renderShop(){
       '<div class="panel empty">Không tải được sản phẩm Shop. Vui lòng thử lại.</div>';
   }
 }
- 
 function renderManageProducts(){
  const box=$("manageProducts");box.innerHTML="";
  if(!data.shopItems.length){box.textContent="Chưa có sản phẩm.";return;}
