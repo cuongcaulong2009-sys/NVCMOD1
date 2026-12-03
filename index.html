@@ -400,5 +400,102 @@ loadData();
   </div>
 </div>
 
+
+<script>
+const authMessage = document.getElementById("nvcAuthMessage");
+const authStatus = document.getElementById("nvcAuthStatus");
+
+document.getElementById("nvcAuthOpen").onclick = () => {
+  document.getElementById("nvcAuthBox").style.display = "flex";
+};
+
+document.getElementById("nvcAuthClose").onclick = () => {
+  document.getElementById("nvcAuthBox").style.display = "none";
+};
+
+function showAccount(user) {
+  authStatus.textContent = user
+    ? "Đã đăng nhập: " + user.email
+    : "Chưa đăng nhập";
+
+  document.getElementById("nvcLogout").style.display =
+    user ? "inline-block" : "none";
+}
+
+document.getElementById("nvcRegister").onclick = async () => {
+  const email = document.getElementById("nvcAuthEmail").value.trim();
+  const password = document.getElementById("nvcAuthPassword").value;
+
+  if (!email || !password) {
+    authMessage.textContent = "Vui lòng nhập email và mật khẩu.";
+    return;
+  }
+
+  if (password.length < 6) {
+    authMessage.textContent = "Mật khẩu cần ít nhất 6 ký tự.";
+    return;
+  }
+
+  authMessage.textContent = "Đang tạo tài khoản...";
+
+  const { data, error } = await supabaseClient.auth.signUp({
+    email,
+    password
+  });
+
+  if (error) {
+    authMessage.textContent = "Lỗi: " + error.message;
+    return;
+  }
+
+  authMessage.textContent = data.session
+    ? "Đăng ký thành công!"
+    : "Đã đăng ký. Hãy kiểm tra email để xác nhận tài khoản.";
+
+  showAccount(data.user);
+};
+
+document.getElementById("nvcLogin").onclick = async () => {
+  const email = document.getElementById("nvcAuthEmail").value.trim();
+  const password = document.getElementById("nvcAuthPassword").value;
+
+  if (!email || !password) {
+    authMessage.textContent = "Vui lòng nhập email và mật khẩu.";
+    return;
+  }
+
+  authMessage.textContent = "Đang đăng nhập...";
+
+  const { data, error } = await supabaseClient.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if (error) {
+    authMessage.textContent = "Lỗi: " + error.message;
+    return;
+  }
+
+  authMessage.textContent = "Đăng nhập thành công!";
+  showAccount(data.user);
+};
+
+document.getElementById("nvcLogout").onclick = async () => {
+  const { error } = await supabaseClient.auth.signOut();
+
+  if (error) {
+    authMessage.textContent = "Lỗi: " + error.message;
+    return;
+  }
+
+  authMessage.textContent = "Đã đăng xuất.";
+  showAccount(null);
+};
+
+supabaseClient.auth.getUser().then(({ data }) => {
+  showAccount(data.user);
+});
+</script>
+
 </body>
 </html>
