@@ -382,6 +382,7 @@ function render(){
  const favoriteItems=data.items.map((it,i)=>({...it,_i:i})).filter(it=>favs.includes(it._i));
  $("favContent").innerHTML=favoriteItems.length?favoriteItems.map(it=>makeItem(it,it._i)).join(""):'<div class="empty">Chưa có mục yêu thích</div>';
  renderShop();
+ renderManageProducts();
 }
 function bindEdit(){
  $("eSiteName").value=data.siteName||"";$("eBrand").value=data.brand||"";$("eSubtitle").value=data.subtitle||"";
